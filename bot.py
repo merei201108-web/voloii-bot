@@ -246,6 +246,7 @@ async def give(message: Message):
 
 @dp.message()
 async def all_messages(message: Message):
+
 add_message_stat(message.from_user.id)
 
     # Админ отвечает (Reply) — и в ЛС, и в группе
