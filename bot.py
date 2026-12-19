@@ -609,11 +609,16 @@ async def all_messages(message: Message):
         replied_id = message.reply_to_message.message_id
         user_id = MESSAGE_MAP.get(replied_id)
         if user_id:
-            await bot.send_message(user_id, message.text)
-            await message.answer("✅ Ответ отправлен пользователю!")
+            if message.text:
+                await bot.send_message(user_id, message.text)
+                await message.answer("✅ Ответ отправлен пользователю!")
+            else:
+                await message.answer("⚠️ Можно отвечать только текстом.")
         else:
             await message.answer("⚠️ Не удалось найти пользователя для ответа.")
-        return
+    else:
+        await message.answer("⚠️ Не удалось найти пользователя для ответа.")
+    return
 
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
         sent_admin = await message.forward(ADMIN_ID)
