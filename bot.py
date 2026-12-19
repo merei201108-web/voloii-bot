@@ -655,7 +655,21 @@ async def all_messages(message: Message):
             print("Ошибка пересылки в группу:", e)
         await message.answer("Сообщение отправлено ✅")
 
+from aiohttp import web
+
+async def handle(request):
+    return web.Response(text="Bot is alive")
+
+async def start_webserver():
+    app = web.Application()
+    app.router.add_get("/", handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", int(os.environ.get("PORT", 8000)))
+    await site.start()
+
 async def main():
+    await start_webserver()
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
