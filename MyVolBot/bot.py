@@ -10,7 +10,7 @@ from aiogram.types import Message
 
 TOKEN = "9210028037:AAGVbp7JdkHXggJ3PdwF-u992Ez5iEuqeWY"
 ADMIN_ID = 8329880089
-GROUP_ID = -1005637028049  # ID группы админов
+GROUP_ID = -1005637028049
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
@@ -18,6 +18,7 @@ dp = Dispatcher()
 DATA_FILE = "balance.json"
 COOLDOWN_FILE = "cooldowns.json"
 WORK_COOLDOWN = 1800
+BONUS_COOLDOWN = 86400
 MESSAGE_MAP = {}
 
 def load_data():
@@ -123,8 +124,13 @@ async def help_cmd(message: Message):
         "/shop — магазин\n"
         "/coin — баланс перышек\n"
         "/work — работа (1–30 перышек, раз в 30 мин)\n"
+        "/bonus — ежедневный бонус\n"
         "/case — кейс (1–15 перышек)\n"
         "/rest — рест на неопр. срок (200 перышек)\n"
+        "/protect_week — защита на неделю (70)\n"
+        "/protect_month — защита на месяц (500)\n"
+        "/role — смена роли (75 перышек)\n"
+        "/rob ID — ограбить участника (до 25 перышек)\n"
         "/give ID СУММА — перевести перышки"
     )
 
@@ -138,9 +144,19 @@ async def profile(message: Message):
     warns_text = "нет" if not warns else "\n".join(
         f"• {w['reason']} ({w['time']})" for w in warns
     )
+    protect_until = get_user(uid).get("protect_until", 0)
+    if protect_until > time.time():
+        left = int(protect_until - time.time())
+        days, secs = divmod(left, 86400)
+        protect_text = f"🛡️ Защита активна ещё {days} дн."
+    else:
+        protect_text = "🛡️ Защиты нет"
+    role = get_user(uid).get("role", "Участник")
     await message.answer(
         f"👤 Профиль: {name}\n"
-        f"🪶 Перышек: {bal}\n\n"
+        f"🪶 Перышек: {bal}\n"
+        f"🎭 Роль: {role}\n"
+        f"{protect_text}\n\n"
         f"💬 Сообщений:\n"
         f"  За день: {day}\n"
         f"  За неделю: {week}\n"
@@ -153,9 +169,12 @@ async def profile(message: Message):
 async def shop(message: Message):
     await message.answer(
         "🛒 Магазин:\n"
-        "1. Рест на неопределённый срок — 200 перышек\n"
-        "2. Работа — 1–30 перышек\n"
-        "3. Кейсы — 1–15 перышек"
+        "1. Рест на неопределённый срок — 200 перышек (/rest)\n"
+        "2. Защита от чистки на неделю — 70 перышек (/protect_week)\n"
+        "3. Защита от чистки на месяц — 500 перышек (/protect_month)\n"
+        "4. Смена роли — 75 перышек (/role)\n"
+        "5. Кейсы — 1–15 перышек (/case)\n\n"
+        "Работа и бонус — отдельные команды: /work, /bonus"
     )
 
 @dp.message(Command("coin"))
@@ -183,6 +202,27 @@ async def work(message: Message):
         f"🪶 Баланс: {bal} перышек"
     )
 
+@dp.message(Command("bonus"))
+async def bonus(message: Message):
+    uid = str(message.from_user.id)
+    cooldowns = load_cooldowns()
+    now = time.time()
+    bonus_key = f"bonus_{uid}"
+    if bonus_key in cooldowns and now - cooldowns[bonus_key] < BONUS_COOLDOWN:
+        left = int(BONUS_COOLDOWN - (now - cooldowns[bonus_key]))
+        hours, rem = divmod(left, 3600)
+        mins, secs = divmod(rem, 60)
+        await message.answer(f"⏳ Бонус уже получен. Жди {hours} ч {mins} мин.")
+        return
+    amount = random.randint(10, 50)
+    add_balance(message.from_user.id, amount)
+    cooldowns[bonus_key] = now
+    save_cooldowns(cooldowns)
+    await message.answer(
+        f"🎁 Ежедневный бонус: +{amount} перышек!\n"
+        f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
+    )
+
 @dp.message(Command("case"))
 async def case(message: Message):
     price = 5
@@ -203,42 +243,15 @@ async def rest(message: Message):
     if not spend_balance(message.from_user.id, price):
         await message.answer(f"❌ Недостаточно перышек. Рест стоит {price} перышек.")
         return
-    bal = get_balance(message.from_user.id)
     await message.answer(
         f"✅ Ты купил рест на неопределённый срок! Списано {price} перышек.\n"
-        f"🪶 Баланс: {bal} перышек"
+        f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
     )
-
-@dp.message(Command("give"))
-async def give(message: Message):
-    args = message.text.split()
-    if len(args) < 3:
-        await message.answer("❌ Используй так: /give ID 10")
-        return
-    try:
-        to_id = int(args[1])
-        amount = int(args[2])
-    except ValueError:
-        await message.answer("❌ ID и сумма должны быть числами.")
-        return
-    result = transfer_balance(message.from_user.id, to_id, amount)
-    if result == "self":
-        await message.answer("❌ Нельзя переводить самому себе.")
-    elif result == "invalid":
-        await message.answer("❌ Сумма должна быть больше 0.")
-    elif result == "no_money":
-        await message.answer("❌ Недостаточно перышек для перевода.")
-    else:
-        await message.answer(
-            f"✅ Ты перевёл {amount} перышек пользователю {to_id}!\n"
-            f"🪶 Твой баланс: {get_balance(message.from_user.id)} перышек"
-        )
 
 @dp.message()
 async def all_messages(message: Message):
     add_message_stat(message.from_user.id)
 
-    # Админ отвечает (Reply) — и в ЛС, и в группе
     if message.from_user.id == ADMIN_ID and message.reply_to_message:
         replied_id = message.reply_to_message.message_id
         user_id = MESSAGE_MAP.get(replied_id)
@@ -249,7 +262,6 @@ async def all_messages(message: Message):
             await message.answer("⚠️ Не удалось найти пользователя для ответа.")
         return
 
-    # Только личные сообщения от обычных пользователей
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
         sent_admin = await message.forward(ADMIN_ID)
         MESSAGE_MAP[sent_admin.message_id] = message.from_user.id
