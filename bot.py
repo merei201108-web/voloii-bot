@@ -603,8 +603,11 @@ async def setrole(message: Message):
 
 @dp.message()
 async def all_messages(message: Message):
-    add_message_stat(message.from_user.id)
+    # Команды обрабатываются выше — выходим
+    if message.text and message.text.startswith("/"):
+        return
 
+    # Ответ админа через Reply на пересланное сообщение
     if message.from_user.id == ADMIN_ID and message.reply_to_message:
         replied_id = message.reply_to_message.message_id
         user_id = MESSAGE_MAP.get(replied_id)
@@ -614,13 +617,11 @@ async def all_messages(message: Message):
                 await message.answer("✅ Ответ отправлен пользователю!")
             else:
                 await message.answer("⚠️ Можно отвечать только текстом.")
-        else:
-            await message.answer("⚠️ Не удалось найти пользователя для ответа.")
-    else:
-        await message.answer("⚠️ Не удалось найти пользователя для ответа.")
-    return
+            return
 
+    # Личные сообщения от обычных пользователей — пересылаем админу и в группу
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
+        add_message_stat(message.from_user.id)
         sent_admin = await message.forward(ADMIN_ID)
         MESSAGE_MAP[sent_admin.message_id] = message.from_user.id
         try:
@@ -629,6 +630,12 @@ async def all_messages(message: Message):
         except Exception as e:
             print("Ошибка пересылки в группу:", e)
         await message.answer("Сообщение отправлено ✅")
+        return
+
+    # В группах — только статистика, без ответа
+    if message.chat.type != "private":
+        add_message_stat(message.from_user.id)
+        return
 
 from aiohttp import web
 
