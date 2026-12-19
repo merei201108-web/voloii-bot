@@ -129,7 +129,6 @@ async def help_cmd(message: Message):
         "/rest — рест (200 перышек)\n"
         "/protect_week — защита на неделю (70)\n"
         "/protect_month — защита на месяц (500)\n"
-        "/role — смена роли (75)\n"
         "/rob ID — ограбить (до 25)\n"
         "/give ID СУММА — перевести\n\n"
         "/top или /топ — топ по перышкам\n"
@@ -140,13 +139,11 @@ async def help_cmd(message: Message):
         "/dice ставка или /кубик — кубик\n"
         "/quest или /задание — ежедневное задание\n"
         "/report ID причина или /жалоба — жалоба\n"
-        "/afk или /афк — режим AFK\n"
         "/bank сумма или /банк — банк\n"
         "/loan сумма или /кредит — кредит\n"
         "/meme или /мем — мем\n"
         "/quote или /цитата — цитата\n"
         "/say текст или /скажи — повторить текст\n"
-        "/roles или /роли — список ролей"
     )
 
 @dp.message(Command("profile"))
@@ -189,8 +186,7 @@ async def shop(message: Message):
         "1. Рест — 200 перышек (/rest)\n"
         "2. Защита на неделю — 70 перышек (/protect_week)\n"
         "3. Защита на месяц — 500 перышек (/protect_month)\n"
-        "4. Смена роли — 75 перышек (/role)\n"
-        "5. Кейсы — 1–15 перышек (/case)"
+        "4. Кейсы — 1–15 перышек (/case)"
     )
 
 @dp.message(Command("coin"))
