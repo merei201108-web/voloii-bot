@@ -167,15 +167,12 @@ async def profile(message: Message):
         protect_text = f"🛡️ Защита активна ещё {days} дн."
     else:
         protect_text = "🛡️ Защиты нет"
-    role = get_user(uid).get("role", "Участник")
-    afk = get_user(uid).get("afk", False)
-    afk_text = "😴 AFK" if afk else "🟢 Активен"
+    
+    
     await message.answer(
         f"👤 Профиль: {name}\n"
         f"🪶 Перышек: {bal}\n"
         f"🏦 В банке: {bank}\n"
-        f"🎭 Роль: {role}\n"
-        f"{afk_text}\n"
         f"{protect_text}\n\n"
         f"💬 Сообщений:\n"
         f"  За день: {day}\n"
@@ -295,20 +292,6 @@ async def protect_month(message: Message):
         f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
     )
 
-@dp.message(Command("role"))
-async def role(message: Message):
-    price = 75
-    if not spend_balance(message.from_user.id, price):
-        await message.answer(f"❌ Недостаточно перышек. Смена роли стоит {price} перышек.")
-        return
-    u = get_user(message.from_user.id)
-    u["role"] = "VIP"
-    update_user(message.from_user.id, u)
-    await message.answer(
-        f"🎭 Ты сменил роль на VIP!\n"
-        f"Списано {price} перышек.\n"
-        f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
-    )
 
 @dp.message(Command("rob"))
 async def rob(message: Message):
@@ -516,15 +499,6 @@ async def report(message: Message):
     )
     await message.answer("✅ Жалоба отправлена админу.")
 
-@dp.message(Command("afk", "афк"))
-async def afk(message: Message):
-    u = get_user(message.from_user.id)
-    u["afk"] = not u.get("afk", False)
-    update_user(message.from_user.id, u)
-    if u["afk"]:
-        await message.answer("😴 Ты отошёл (AFK).")
-    else:
-        await message.answer("🟢 Ты снова активен.")
 
 @dp.message(Command("bank", "банк"))
 async def bank(message: Message):
