@@ -105,7 +105,7 @@ def count_messages(user_id):
     month = sum(1 for t in msgs if t >= now - 30 * 24 * 60 * 60)
     return day, week, month, len(msgs)
 
-    @dp.message(Command("start"))
+@dp.message(Command("start"))
 async def start(message: Message):
     await message.answer(
         "Здравствуй! Это бот Voloii flood.\n"
@@ -201,7 +201,7 @@ async def coin(message: Message):
     bal = get_balance(message.from_user.id)
     await message.answer(f"🪶 Твой баланс: {bal} перышек.")
 
-    @dp.message(Command("work"))
+@dp.message(Command("work"))
 async def work(message: Message):
     uid = str(message.from_user.id)
     cooldowns = load_cooldowns()
@@ -265,7 +265,7 @@ async def rest(message: Message):
         f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
     )
 
-    @dp.message(Command("protect_week"))
+@dp.message(Command("protect_week"))
 async def protect_week(message: Message):
     price = 70
     if not spend_balance(message.from_user.id, price):
@@ -371,7 +371,7 @@ async def give(message: Message):
             f"🪶 Твой баланс: {get_balance(message.from_user.id)} перышек"
         )
 
-        @dp.message(Command("top", "топ"))
+@dp.message(Command("top", "топ"))
 async def top(message: Message):
     data = load_data()
     users = [(uid, u.get("balance", 0)) for uid, u in data.items()]
@@ -406,7 +406,7 @@ async def stats(message: Message):
         f"💬 Всего сообщений: {total_msgs}"
     )
 
-    @dp.message(Command("duel", "дуэль"))
+@dp.message(Command("duel", "дуэль"))
 async def duel(message: Message):
     args = message.text.split()
     if len(args) < 3:
@@ -504,7 +504,7 @@ async def quest(message: Message):
     save_cooldowns(cooldowns)
     await message.answer(f"🎯 Ежедневное задание выполнено! +{reward} перышек.")
 
-    @dp.message(Command("report", "жалоба"))
+@dp.message(Command("report", "жалоба"))
 async def report(message: Message):
     args = message.text.split(maxsplit=2)
     if len(args) < 2:
@@ -576,7 +576,7 @@ async def loan(message: Message):
     add_balance(message.from_user.id, amount)
     await message.answer(f"💳 Ты взял кредит {amount} перышек. Не забудь вернуть!")
 
-    @dp.message(Command("meme", "мем"))
+@dp.message(Command("meme", "мем"))
 async def meme(message: Message):
     memes = [
         "😂 Когда бот выдал бонус, а ты уже потратил.",
@@ -631,7 +631,7 @@ async def setrole(message: Message):
     update_user(target_id, u)
     await message.answer(f"✅ Пользователю {target_id} выдана роль: {role}")
 
-    @dp.message()
+@dp.message()
 async def all_messages(message: Message):
     add_message_stat(message.from_user.id)
 
