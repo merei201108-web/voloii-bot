@@ -88,14 +88,6 @@ def add_warn(user_id, reason="Без причины"):
     })
     update_user(user_id, u)
 
-def remove_warn(user_id):
-    u = get_user(user_id)
-    if u["warns"]:
-        u["warns"].pop(0)
-        update_user(user_id, u)
-        return True
-    return False
-
 def add_message_stat(user_id):
     u = get_user(user_id)
     u["messages"].append(time.time())
@@ -115,9 +107,10 @@ def count_messages(user_id):
 @dp.message(Command("start"))
 async def start(message: Message):
     await message.answer(
-        "Здравствуй! Это бот Voloii Flood.\n"
+        "Здравствуй! Это бот Voloii flood.\n"
         "Напиши мне, что ты хочешь?\n"
-        "Рест / Жалоба / Вступление"
+        "Рест\\Жалоба\\Вступление\n"
+        "Для ознакомления с командами напиши \"/help\""
     )
 
 @dp.message(Command("help"))
@@ -131,7 +124,7 @@ async def help_cmd(message: Message):
         "/coin — баланс перышек\n"
         "/work — работа (1–30 перышек, раз в 30 мин)\n"
         "/case — кейс (1–15 перышек)\n"
-        "/unwarn — снять варн (100 перышек)\n"
+        "/rest — рест на неопр. срок (200 перышек)\n"
         "/give ID СУММА — перевести перышки"
     )
 
@@ -160,7 +153,7 @@ async def profile(message: Message):
 async def shop(message: Message):
     await message.answer(
         "🛒 Магазин:\n"
-        "1. Снятие варна — 100 перышек\n"
+        "1. Рест на неопределённый срок — 200 перышек\n"
         "2. Работа — 1–30 перышек\n"
         "3. Кейсы — 1–15 перышек"
     )
@@ -204,18 +197,15 @@ async def case(message: Message):
         f"🪶 Баланс: {bal} перышек"
     )
 
-@dp.message(Command("unwarn"))
-async def unwarn(message: Message):
-    price = 100
+@dp.message(Command("rest"))
+async def rest(message: Message):
+    price = 200
     if not spend_balance(message.from_user.id, price):
-        await message.answer(f"❌ Недостаточно перышек. Снятие варна стоит {price} перышек.")
-        return
-    if not remove_warn(message.from_user.id):
-        await message.answer("⚠️ У тебя нет активных варнов.")
+        await message.answer(f"❌ Недостаточно перышек. Рест стоит {price} перышек.")
         return
     bal = get_balance(message.from_user.id)
     await message.answer(
-        f"✅ Один варн снят! Списано {price} перышек.\n"
+        f"✅ Ты купил рест на неопределённый срок! Списано {price} перышек.\n"
         f"🪶 Баланс: {bal} перышек"
     )
 
@@ -246,7 +236,6 @@ async def give(message: Message):
 
 @dp.message()
 async def all_messages(message: Message):
-
     add_message_stat(message.from_user.id)
 
     # Админ отвечает (Reply) — и в ЛС, и в группе
