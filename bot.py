@@ -125,6 +125,8 @@ async def help_cmd(message: Message):
         "/work — работа (1–30 перышек, раз в 30 мин)\n"
         "/case — кейс (1–15 перышек)\n"
         "/rest — рест на неопр. срок (200 перышек)\n"
+        "/protect_week — защита от чистки на неделю (70 перышек)\n"
+        "/protect_month — защита от чистки на месяц (500 перышек)\n"
         "/give ID СУММА — перевести перышки"
     )
 
@@ -138,9 +140,17 @@ async def profile(message: Message):
     warns_text = "нет" if not warns else "\n".join(
         f"• {w['reason']} ({w['time']})" for w in warns
     )
+    protect_until = get_user(uid).get("protect_until", 0)
+    if protect_until > time.time():
+        left = int(protect_until - time.time())
+        days, secs = divmod(left, 86400)
+        protect_text = f"🛡️ Защита активна ещё {days} дн."
+    else:
+        protect_text = "🛡️ Защиты нет"
     await message.answer(
         f"👤 Профиль: {name}\n"
-        f"🪶 Перышек: {bal}\n\n"
+        f"🪶 Перышек: {bal}\n"
+        f"{protect_text}\n\n"
         f"💬 Сообщений:\n"
         f"  За день: {day}\n"
         f"  За неделю: {week}\n"
@@ -154,8 +164,11 @@ async def shop(message: Message):
     await message.answer(
         "🛒 Магазин:\n"
         "1. Рест на неопределённый срок — 200 перышек\n"
-        "2. Работа — 1–30 перышек\n"
-        "3. Кейсы — 1–15 перышек"
+        "2. Защита от чистки на неделю — 70 перышек\n"
+        "3. Защита от чистки на месяц — 500 перышек\n"
+        "4. Работа — 1–30 перышек\n"
+        "5. Кейсы — 1–15 перышек\n\n"
+        "Купить: /rest, /protect_week, /protect_month"
     )
 
 @dp.message(Command("coin"))
@@ -206,6 +219,38 @@ async def rest(message: Message):
     bal = get_balance(message.from_user.id)
     await message.answer(
         f"✅ Ты купил рест на неопределённый срок! Списано {price} перышек.\n"
+        f"🪶 Баланс: {bal} перышек"
+    )
+
+@dp.message(Command("protect_week"))
+async def protect_week(message: Message):
+    price = 70
+    if not spend_balance(message.from_user.id, price):
+        await message.answer(f"❌ Недостаточно перышек. Защита на неделю стоит {price} перышек.")
+        return
+    u = get_user(message.from_user.id)
+    u["protect_until"] = time.time() + 7 * 24 * 60 * 60
+    update_user(message.from_user.id, u)
+    bal = get_balance(message.from_user.id)
+    await message.answer(
+        f"🛡️ Ты купил защиту от чистки на неделю!\n"
+        f"Списано {price} перышек.\n"
+        f"🪶 Баланс: {bal} перышек"
+    )
+
+@dp.message(Command("protect_month"))
+async def protect_month(message: Message):
+    price = 500
+    if not spend_balance(message.from_user.id, price):
+        await message.answer(f"❌ Недостаточно перышек. Защита на месяц стоит {price} перышек.")
+        return
+    u = get_user(message.from_user.id)
+    u["protect_until"] = time.time() + 30 * 24 * 60 * 60
+    update_user(message.from_user.id, u)
+    bal = get_balance(message.from_user.id)
+    await message.answer(
+        f"🛡️ Ты купил защиту от чистки на месяц!\n"
+        f"Списано {price} перышек.\n"
         f"🪶 Баланс: {bal} перышек"
     )
 
@@ -263,5 +308,5 @@ async def all_messages(message: Message):
 async def main():
     await dp.start_polling(bot)
 
-if __name__ == "__main__":
+if __name__ == "main":
     asyncio.run(main())
