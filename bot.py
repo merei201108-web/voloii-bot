@@ -603,11 +603,72 @@ async def setrole(message: Message):
 
 @dp.message()
 async def all_messages(message: Message):
-    # Команды обрабатываются выше — выходим
+    # 1. Команды со слэшем — их обрабатывают хендлеры выше
     if message.text and message.text.startswith("/"):
         return
 
-    # Ответ админа через Reply на пересланное сообщение
+    # 2. Русские команды без слэша (работают и в группе, и в ЛС)
+    if message.text:
+        txt = message.text.strip().lower()
+        if txt == "работа":
+            await work(message)
+            return
+        if txt == "бонус":
+            await bonus(message)
+            return
+        if txt == "профиль":
+            await profile(message)
+            return
+        if txt == "магазин":
+            await shop(message)
+            return
+        if txt in ("баланс", "перышки", "монеты"):
+            await coin(message)
+            return
+        if txt == "кейс":
+            await case(message)
+            return
+        if txt == "рест":
+            await rest(message)
+            return
+        if txt == "топ":
+            await top(message)
+            return
+        if txt in ("статы", "статистика"):
+            await stats(message)
+            return
+        if txt == "жалоба":
+            await report(message)
+            return
+        if txt == "мем":
+            await meme(message)
+            return
+        if txt == "цитата":
+            await quote(message)
+            return
+        if txt in ("помощь", "справка"):
+            await help_cmd(message)
+            return
+        if txt == "банк":
+            await bank(message)
+            return
+        if txt == "кредит":
+            await loan(message)
+            return
+        if txt == "дуэль":
+            await duel(message)
+            return
+        if txt == "монетка":
+            await coinflip(message)
+            return
+        if txt == "кубик":
+            await dice(message)
+            return
+        if txt == "задание":
+            await quest(message)
+            return
+
+    # 3. Ответ админа через Reply на пересланное сообщение
     if message.from_user.id == ADMIN_ID and message.reply_to_message:
         replied_id = message.reply_to_message.message_id
         user_id = MESSAGE_MAP.get(replied_id)
@@ -617,9 +678,9 @@ async def all_messages(message: Message):
                 await message.answer("✅ Ответ отправлен пользователю!")
             else:
                 await message.answer("⚠️ Можно отвечать только текстом.")
-            return
+        return
 
-    # Личные сообщения от обычных пользователей — пересылаем админу и в группу
+    # 4. Личные сообщения от обычных пользователей — пересылаем админу и в группу
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
         add_message_stat(message.from_user.id)
         sent_admin = await message.forward(ADMIN_ID)
@@ -632,7 +693,7 @@ async def all_messages(message: Message):
         await message.answer("Сообщение отправлено ✅")
         return
 
-    # В группах — только статистика, без ответа
+    # 5. В группах — только статистика, без ответа на обычные сообщения
     if message.chat.type != "private":
         add_message_stat(message.from_user.id)
         return
