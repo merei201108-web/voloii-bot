@@ -105,7 +105,7 @@ def count_messages(user_id):
     month = sum(1 for t in msgs if t >= now - 30 * 24 * 60 * 60)
     return day, week, month, len(msgs)
 
-    @dp.message(Command("start"))
+@dp.message(Command("start"))
 async def start(message: Message):
     await message.answer(
         "Здравствуй! Это бот Voloii flood.\n"
@@ -129,7 +129,6 @@ async def help_cmd(message: Message):
         "/rest — рест (200 перышек)\n"
         "/protect_week — защита на неделю (70)\n"
         "/protect_month — защита на месяц (500)\n"
-        "/role — смена роли (75)\n"
         "/rob ID — ограбить (до 25)\n"
         "/give ID СУММА — перевести\n\n"
         "/top или /топ — топ по перышкам\n"
@@ -140,13 +139,11 @@ async def help_cmd(message: Message):
         "/dice ставка или /кубик — кубик\n"
         "/quest или /задание — ежедневное задание\n"
         "/report ID причина или /жалоба — жалоба\n"
-        "/afk или /афк — режим AFK\n"
         "/bank сумма или /банк — банк\n"
         "/loan сумма или /кредит — кредит\n"
         "/meme или /мем — мем\n"
         "/quote или /цитата — цитата\n"
         "/say текст или /скажи — повторить текст\n"
-        "/roles или /роли — список ролей"
     )
 
 @dp.message(Command("profile"))
@@ -167,15 +164,12 @@ async def profile(message: Message):
         protect_text = f"🛡️ Защита активна ещё {days} дн."
     else:
         protect_text = "🛡️ Защиты нет"
-    role = get_user(uid).get("role", "Участник")
-    afk = get_user(uid).get("afk", False)
-    afk_text = "😴 AFK" if afk else "🟢 Активен"
+    
+    
     await message.answer(
         f"👤 Профиль: {name}\n"
         f"🪶 Перышек: {bal}\n"
         f"🏦 В банке: {bank}\n"
-        f"🎭 Роль: {role}\n"
-        f"{afk_text}\n"
         f"{protect_text}\n\n"
         f"💬 Сообщений:\n"
         f"  За день: {day}\n"
@@ -192,8 +186,7 @@ async def shop(message: Message):
         "1. Рест — 200 перышек (/rest)\n"
         "2. Защита на неделю — 70 перышек (/protect_week)\n"
         "3. Защита на месяц — 500 перышек (/protect_month)\n"
-        "4. Смена роли — 75 перышек (/role)\n"
-        "5. Кейсы — 1–15 перышек (/case)"
+        "4. Кейсы — 1–15 перышек (/case)"
     )
 
 @dp.message(Command("coin"))
@@ -201,7 +194,7 @@ async def coin(message: Message):
     bal = get_balance(message.from_user.id)
     await message.answer(f"🪶 Твой баланс: {bal} перышек.")
 
-    @dp.message(Command("work"))
+@dp.message(Command("work"))
 async def work(message: Message):
     uid = str(message.from_user.id)
     cooldowns = load_cooldowns()
@@ -265,7 +258,7 @@ async def rest(message: Message):
         f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
     )
 
-    @dp.message(Command("protect_week"))
+@dp.message(Command("protect_week"))
 async def protect_week(message: Message):
     price = 70
     if not spend_balance(message.from_user.id, price):
@@ -295,20 +288,6 @@ async def protect_month(message: Message):
         f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
     )
 
-@dp.message(Command("role"))
-async def role(message: Message):
-    price = 75
-    if not spend_balance(message.from_user.id, price):
-        await message.answer(f"❌ Недостаточно перышек. Смена роли стоит {price} перышек.")
-        return
-    u = get_user(message.from_user.id)
-    u["role"] = "VIP"
-    update_user(message.from_user.id, u)
-    await message.answer(
-        f"🎭 Ты сменил роль на VIP!\n"
-        f"Списано {price} перышек.\n"
-        f"🪶 Баланс: {get_balance(message.from_user.id)} перышек"
-    )
 
 @dp.message(Command("rob"))
 async def rob(message: Message):
@@ -371,7 +350,7 @@ async def give(message: Message):
             f"🪶 Твой баланс: {get_balance(message.from_user.id)} перышек"
         )
 
-        @dp.message(Command("top", "топ"))
+@dp.message(Command("top", "топ"))
 async def top(message: Message):
     data = load_data()
     users = [(uid, u.get("balance", 0)) for uid, u in data.items()]
@@ -406,7 +385,7 @@ async def stats(message: Message):
         f"💬 Всего сообщений: {total_msgs}"
     )
 
-    @dp.message(Command("duel", "дуэль"))
+@dp.message(Command("duel", "дуэль"))
 async def duel(message: Message):
     args = message.text.split()
     if len(args) < 3:
@@ -504,7 +483,7 @@ async def quest(message: Message):
     save_cooldowns(cooldowns)
     await message.answer(f"🎯 Ежедневное задание выполнено! +{reward} перышек.")
 
-    @dp.message(Command("report", "жалоба"))
+@dp.message(Command("report", "жалоба"))
 async def report(message: Message):
     args = message.text.split(maxsplit=2)
     if len(args) < 2:
@@ -516,15 +495,6 @@ async def report(message: Message):
     )
     await message.answer("✅ Жалоба отправлена админу.")
 
-@dp.message(Command("afk", "афк"))
-async def afk(message: Message):
-    u = get_user(message.from_user.id)
-    u["afk"] = not u.get("afk", False)
-    update_user(message.from_user.id, u)
-    if u["afk"]:
-        await message.answer("😴 Ты отошёл (AFK).")
-    else:
-        await message.answer("🟢 Ты снова активен.")
 
 @dp.message(Command("bank", "банк"))
 async def bank(message: Message):
@@ -576,7 +546,7 @@ async def loan(message: Message):
     add_balance(message.from_user.id, amount)
     await message.answer(f"💳 Ты взял кредит {amount} перышек. Не забудь вернуть!")
 
-    @dp.message(Command("meme", "мем"))
+@dp.message(Command("meme", "мем"))
 async def meme(message: Message):
     memes = [
         "😂 Когда бот выдал бонус, а ты уже потратил.",
@@ -631,21 +601,88 @@ async def setrole(message: Message):
     update_user(target_id, u)
     await message.answer(f"✅ Пользователю {target_id} выдана роль: {role}")
 
-    @dp.message()
+@dp.message()
 async def all_messages(message: Message):
-    add_message_stat(message.from_user.id)
+    # 1. Команды со слэшем — их обрабатывают хендлеры выше
+    if message.text and message.text.startswith("/"):
+        return
 
+    # 2. Русские команды без слэша (работают и в группе, и в ЛС)
+    if message.text:
+        txt = message.text.strip().lower()
+        if txt == "работа":
+            await work(message)
+            return
+        if txt == "бонус":
+            await bonus(message)
+            return
+        if txt == "профиль":
+            await profile(message)
+            return
+        if txt == "магазин":
+            await shop(message)
+            return
+        if txt in ("баланс", "перышки", "монеты"):
+            await coin(message)
+            return
+        if txt == "кейс":
+            await case(message)
+            return
+        if txt == "рест":
+            await rest(message)
+            return
+        if txt == "топ":
+            await top(message)
+            return
+        if txt in ("статы", "статистика"):
+            await stats(message)
+            return
+        if txt == "жалоба":
+            await report(message)
+            return
+        if txt == "мем":
+            await meme(message)
+            return
+        if txt == "цитата":
+            await quote(message)
+            return
+        if txt in ("помощь", "справка"):
+            await help_cmd(message)
+            return
+        if txt == "банк":
+            await bank(message)
+            return
+        if txt == "кредит":
+            await loan(message)
+            return
+        if txt == "дуэль":
+            await duel(message)
+            return
+        if txt == "монетка":
+            await coinflip(message)
+            return
+        if txt == "кубик":
+            await dice(message)
+            return
+        if txt == "задание":
+            await quest(message)
+            return
+
+    # 3. Ответ админа через Reply на пересланное сообщение
     if message.from_user.id == ADMIN_ID and message.reply_to_message:
         replied_id = message.reply_to_message.message_id
         user_id = MESSAGE_MAP.get(replied_id)
         if user_id:
-            await bot.send_message(user_id, message.text)
-            await message.answer("✅ Ответ отправлен пользователю!")
-        else:
-            await message.answer("⚠️ Не удалось найти пользователя для ответа.")
+            if message.text:
+                await bot.send_message(user_id, message.text)
+                await message.answer("✅ Ответ отправлен пользователю!")
+            else:
+                await message.answer("⚠️ Можно отвечать только текстом.")
         return
 
+    # 4. Личные сообщения от обычных пользователей — пересылаем админу и в группу
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
+        add_message_stat(message.from_user.id)
         sent_admin = await message.forward(ADMIN_ID)
         MESSAGE_MAP[sent_admin.message_id] = message.from_user.id
         try:
@@ -654,9 +691,29 @@ async def all_messages(message: Message):
         except Exception as e:
             print("Ошибка пересылки в группу:", e)
         await message.answer("Сообщение отправлено ✅")
+        return
+
+    # 5. В группах — только статистика, без ответа на обычные сообщения
+    if message.chat.type != "private":
+        add_message_stat(message.from_user.id)
+        return
+
+from aiohttp import web
+
+async def handle(request):
+    return web.Response(text="Bot is alive")
+
+async def start_webserver():
+    app = web.Application()
+    app.router.add_get("/", handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", int(os.environ.get("PORT", 8000)))
+    await site.start()
 
 async def main():
+    await start_webserver()
     await dp.start_polling(bot)
 
-if __name__ == "main":
+if __name__ == "__main__":
     asyncio.run(main())
