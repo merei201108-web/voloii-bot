@@ -89,8 +89,10 @@ def add_warn(user_id, reason="Без причины"):
     })
     update_user(user_id, u)
 
-def add_message_stat(user_id):
+def add_message_stat(user_id, name=None):
     u = get_user(user_id)
+    if name:
+        u["name"] = name
     u["messages"].append(time.time())
     month_ago = time.time() - 30 * 24 * 60 * 60
     u["messages"] = [t for t in u["messages"] if t >= month_ago]
@@ -353,25 +355,26 @@ async def give(message: Message):
 @dp.message(Command("top", "топ"))
 async def top(message: Message):
     data = load_data()
-    users = [(uid, u.get("balance", 0)) for uid, u in data.items()]
-    users.sort(key=lambda x: x[1], reverse=True)
-    lines = []
-    for i, (uid, bal) in enumerate(users[:10], 1):
-        lines.append(f"{i}. ID {uid} — {bal} перышек")
+users = [(uid, u.get("balance", 0), u.get("name", f"ID {uid}")) for uid, u in data.items()]
+users.sort(key=lambda x: x[1], reverse=True)
+lines = []
+for i, (uid, bal, name) in enumerate(users[:10], 1):
+    lines.append(f"{i}. {name} — {bal} перышек")
     await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
 
-@dp.message(Command("top_chat", "топчат"))
+   
+    @dp.message(Command("top_chat", "топчат"))
 async def top_chat(message: Message):
     data = load_data()
     users = []
     now = time.time()
     for uid, u in data.items():
         week = sum(1 for t in u.get("messages", []) if t >= now - 7 * 24 * 60 * 60)
-        users.append((uid, week))
+        name = u.get("name", f"ID {uid}")
+        users.append((uid, week, name))
     users.sort(key=lambda x: x[1], reverse=True)
-    lines = [f"{i}. ID {uid} — {cnt} сообщений" for i, (uid, cnt) in enumerate(users[:10], 1)]
+    lines = [f"{i}. {name} — {cnt} сообщений" for i, (uid, cnt, name) in enumerate(users[:10], 1)]
     await message.answer("💬 Топ-10 за неделю:\n" + ("\n".join(lines) if lines else "Пока пусто"))
-
 @dp.message(Command("stats", "статы"))
 async def stats(message: Message):
     data = load_data()
@@ -682,7 +685,7 @@ async def all_messages(message: Message):
 
     # 4. Личные сообщения от обычных пользователей — пересылаем админу и в группу
     if message.chat.type == "private" and message.from_user.id != ADMIN_ID:
-        add_message_stat(message.from_user.id)
+        add_message_stat(message.from_user.id, message.from_user.first_name)
         sent_admin = await message.forward(ADMIN_ID)
         MESSAGE_MAP[sent_admin.message_id] = message.from_user.id
         try:
