@@ -355,12 +355,12 @@ async def give(message: Message):
 @dp.message(Command("top", "топ"))
 async def top(message: Message):
     data = load_data()
-users = [(uid, u.get("balance", 0), u.get("name", f"ID {uid}")) for uid, u in data.items()]
-users.sort(key=lambda x: x[1], reverse=True)
-lines = []
-for i, (uid, bal, name) in enumerate(users[:10], 1):
-    lines.append(f"{i}. {name} — {bal} перышек")
-    await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
+    users = [(uid, u.get("balance", 0), u.get("name", f"ID {uid}")) for uid, u in data.items()]
+    users.sort(key=lambda x: x[1], reverse=True)
+    lines = []
+    for i, (uid, bal, name) in enumerate(users[:10], 1):
+        lines.append(f"{i}. {name} — {bal} перышек")
+        await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
 
    
 @dp.message(Command("top_chat", "топчат"))
