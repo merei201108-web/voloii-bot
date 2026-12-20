@@ -363,7 +363,7 @@ for i, (uid, bal, name) in enumerate(users[:10], 1):
     await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
 
    
-    @dp.message(Command("top_chat", "топчат"))
+@dp.message(Command("top_chat", "топчат"))
 async def top_chat(message: Message):
     data = load_data()
     users = []
