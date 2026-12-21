@@ -375,7 +375,7 @@ async def top(message: Message):
     lines = []
     for i, (uid, bal, name) in enumerate(users[:10], 1):
         lines.append(f"{i}. {name} — {bal} перышек")
-        await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
+    await message.answer("🏆 Топ-10 по перышкам:\n" + ("\n".join(lines) if lines else "Пока пусто"))
 
    
 @dp.message(Command("top_chat", "топчат"))
